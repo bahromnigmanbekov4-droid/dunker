@@ -8,6 +8,7 @@ import { loadConfig, iceServers } from "./config.js";
 import { validateInitData } from "./telegram.js";
 import { RoomManager, MIN_PLAYERS, MAX_PLAYERS } from "./rooms.js";
 import { startBotPolling } from "./bot.js";
+import { cloudflareTurnServers } from "./turn.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const config = loadConfig();
@@ -20,12 +21,13 @@ app.get("/health", (_req, res) => {
   res.json({ ok: true, service: "bunker-miniapp" });
 });
 
-app.get("/config", (_req, res) => {
+app.get("/config", async (_req, res) => {
+  const extraTurn = config.turn ? [] : await cloudflareTurnServers();
   res.json({
     authRequired: Boolean(config.botToken),
     botUsername: config.botUsername,
     appName: config.appName,
-    iceServers: iceServers(config),
+    iceServers: [...iceServers(config), ...extraTurn],
     minPlayers: MIN_PLAYERS,
     maxPlayers: MAX_PLAYERS,
   });

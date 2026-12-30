@@ -240,17 +240,27 @@ export default function App() {
       return;
     }
     if (voice.busy) return;
+    if (!navigator.mediaDevices?.getUserMedia) {
+      showToast("Bu qurilmada mikrofon ochib bo'lmaydi.");
+      return;
+    }
     setVoice((v) => ({ ...v, busy: true }));
     try {
       if (!voiceRef.current) voiceRef.current = new VoiceChat(socket, config?.iceServers || []);
       await voiceRef.current.join();
       setVoice({ joined: true, muted: false, busy: false });
+      showToast("Ovozli chatga ulandingiz.");
     } catch (err) {
       setVoice({ joined: false, muted: false, busy: false });
-      if (err?.name === "NotAllowedError" || err?.name === "PermissionDeniedError") {
-        showToast("Ovozli chat uchun mikrofon ruxsatini bering.");
+      const name = err?.name || "";
+      if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+        showToast("Mikrofon ruxsati berilmadi. Telegram ruxsatini yoqing.");
+      } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+        showToast("Mikrofon topilmadi.");
+      } else if (name === "NotReadableError") {
+        showToast("Mikrofon boshqa ilovada band.");
       } else {
-        showToast("Ovozli chatga ulanib bo'lmadi.");
+        showToast("Ovozli chatga ulanib bo'lmadi. Qayta urinib ko'ring.");
       }
     }
   };
