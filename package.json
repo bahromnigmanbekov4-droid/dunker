@@ -1,0 +1,19 @@
+{
+  "name": "bunker-miniapp-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev:server": "node --watch server/index.js",
+    "dev:web": "npm run dev --prefix webapp",
+    "build": "npm run build --prefix webapp",
+    "test": "node --test server/test/*.test.mjs",
+    "set-menu": "node server/setMenuButton.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  }
+}
